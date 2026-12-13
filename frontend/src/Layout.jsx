@@ -46,7 +46,7 @@ export default function Layout() {
       <nav className={'side' + (collapsed ? ' c' : '')}>
         <b>◉ <span>PeoplePulse</span></b>
         {NAV[user.role].map(([to, label, icon]) => (
-          <NavLink key={to} to={to} end={to === '/app'} className={({ isActive }) => (isActive ? 'on' : '')} onClick={() => mobile() && setCollapsed(true)}>
+          <NavLink key={to} to={to} title={collapsed ? label : undefined} aria-label={label} end={to === '/app'} className={({ isActive }) => (isActive ? 'on' : '')} onClick={() => mobile() && setCollapsed(true)}>
             {icon} <span>{label}</span>
           </NavLink>
         ))}

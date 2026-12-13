@@ -99,7 +99,10 @@ export default function Home() {
         <Reveal className="mw">
           <div onPointerMove={tilt} onPointerLeave={(e) => (e.currentTarget.querySelector('.mock').style.transform = '')}>
             <div className="fl"><div className="mock">
-              <div className="mk"><i /><i /><i /></div>
+              <div className="mock-top">
+                <div className="mk"><i /><i /><i /></div>
+                <img className="team-art" src="/team-illustration.svg" alt="Illustration of coworkers planning together" />
+              </div>
               <div className="mb">{[40, 70, 55, 90, 65].map((h, i) => <span key={i} style={{ height: h + '%' }} />)}</div>
               <div className="mr"><b>128</b> <small>employees</small></div>
             </div></div>

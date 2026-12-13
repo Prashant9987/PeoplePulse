@@ -4,11 +4,21 @@ import { useAuth } from '../AuthContext.jsx';
 import { useUI } from '../ui.jsx';
 import { roleHome } from '../roleHome.js';
 
+const ROLES = [
+  { value: 'employee', label: 'Employee', icon: '◷', loginHint: 'Attendance, leave and payslips.', signupHint: 'Use an Employee ID already added by HR. HR Admins or Recruiters review employee requests.' },
+  { value: 'recruiter', label: 'Recruiter', icon: '⚑', loginHint: 'Hiring pipeline and employee signup reviews.', signupHint: 'An existing HR Admin reviews recruiter requests.' },
+  { value: 'admin', label: 'HR Admin', icon: '▦', loginHint: 'HR dashboard and team management.', signupHint: 'An existing HR Admin reviews HR Admin requests.' },
+];
+
 function Shell({ title, hero, children }) {
   return (
     <div className="auth">
-      <div className="hero"><h1>{hero}</h1><p>Smarter HR. Happier People. Better Workplaces.</p></div>
-      <div className="box"><Link to="/">← Back to home</Link><h2>{title}</h2>{children}</div>
+      <div className="hero">
+        <h1>{hero}</h1>
+        <p>Smarter HR. Happier People. Better Workplaces.</p>
+        <div className="auth-hero-art"><img src="/team-illustration.svg" alt="" /></div>
+      </div>
+      <div className="box"><Link className="auth-back" to="/"><span aria-hidden="true">←</span> Back to home</Link><h2>{title}</h2>{children}</div>
     </div>
   );
 }
@@ -21,12 +31,15 @@ export function Login() {
   const [role, setRole] = useState('employee');
   const [err, setErr] = useState('');
   const [show, setShow] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   if (user) return <Navigate to={roleHome[user.role]} replace />;
 
   const submit = async (e) => {
     e.preventDefault(); setErr('');
+    setSubmitting(true);
     try { const u = await login(f.email, f.password, role); say('Welcome back, ' + u.name.split(' ')[0]); nav(roleHome[u.role]); }
     catch (x) { setErr(x.message); }
+    finally { setSubmitting(false); }
   };
   const demo = (accountRole, email, password) => {
     setRole(accountRole);
@@ -36,21 +49,24 @@ export function Login() {
   return (
     <Shell title="Log in" hero="PeoplePulse">
       <form onSubmit={submit}>
-        <label htmlFor="role">Log in as</label>
-        <select id="role" value={role} onChange={(e) => setRole(e.target.value)}>
-          <option value="employee">Employee</option>
-          <option value="recruiter">Recruiter</option>
-          <option value="admin">HR Admin</option>
-        </select>
+        <span className="field-label">Log in as</span>
+        <div className="auth-role-picker" role="group" aria-label="Log in as">
+          {ROLES.map((item) => (
+            <button key={item.value} type="button" aria-pressed={role === item.value} className={'auth-role-option' + (role === item.value ? ' selected' : '')} onClick={() => setRole(item.value)}>
+              <span aria-hidden="true">{item.icon}</span>{item.label}
+            </button>
+          ))}
+        </div>
+        <p className="auth-role-hint" aria-live="polite">{ROLES.find((item) => item.value === role).loginHint}</p>
         <label htmlFor="e">Work email</label>
-        <input id="e" type="email" required value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
+        <input id="e" type="email" autoComplete="email" placeholder="name@company.com" required value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
         <label htmlFor="p">Password</label>
-        <input id="p" type={show ? 'text' : 'password'} required value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
-        <label style={{ fontWeight: 400 }}><input type="checkbox" style={{ width: 'auto' }} checked={show} onChange={() => setShow(!show)} /> Show password</label>
-        <div className="err">{err}</div>
-        <button className="btn">Log in</button>
+        <input id="p" type={show ? 'text' : 'password'} autoComplete="current-password" required value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
+        <label className="show-password"><input type="checkbox" checked={show} onChange={() => setShow(!show)} /> Show password</label>
+        <div className="err" role="alert">{err}</div>
+        <button className="btn" disabled={submitting}>{submitting ? 'Signing in…' : 'Log in'}</button>
       </form>
-      <p>No account? <Link to="/signup">Create one</Link></p>
+      <p className="auth-switch">No account? <Link className="auth-action" to="/signup">Create one <span aria-hidden="true">→</span></Link></p>
       <small><b>Demo accounts:</b></small>
       <div className="demo">
         <button type="button" className="btn g s" onClick={() => demo('admin', 'admin@peoplepulse.demo', 'admin123')}>HR Admin</button>
@@ -68,11 +84,17 @@ export function Signup() {
   const [role, setRole] = useState('employee');
   const [err, setErr] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const passwordLongEnough = f.password.length >= 8;
+  const passwordHasNumber = /\d/.test(f.password);
+  const passwordsMatch = f.confirm.length > 0 && f.password === f.confirm;
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
   const submit = async (e) => {
     e.preventDefault(); setErr('');
     if (f.password !== f.confirm) return setErr('Passwords do not match.');
+    setSubmitting(true);
     try {
       const result = await signup({
         name: f.name,
@@ -85,36 +107,47 @@ export function Signup() {
       say(result.message);
     }
     catch (x) { setErr(x.message); }
+    finally { setSubmitting(false); }
   };
 
   return (
     <Shell title="Create account" hero="Join your team on PeoplePulse">
-      <small>Employee requests go to HR Admins or Recruiters. Recruiter and HR Admin requests go to an HR Admin.</small>
       {submitted ? (
-        <div className="cd" role="status">
-          <p>Your signup request is pending approval. You can log in after it has been approved.</p>
-          <Link to="/login">Go to log in</Link>
+        <div className="request-state" role="status">
+          <span className="request-check" aria-hidden="true">✓</span>
+          <h3>Request submitted</h3>
+          <p>Your {ROLES.find((item) => item.value === role).label} signup request is pending approval. You can log in once it has been approved.</p>
+          <Link className="auth-action" to="/login">Go to log in <span aria-hidden="true">→</span></Link>
         </div>
       ) : (
         <form onSubmit={submit}>
-          <label htmlFor="signup-role">Sign up as</label>
-          <select id="signup-role" value={role} onChange={(e) => { setRole(e.target.value); setErr(''); }}>
-            <option value="employee">Employee</option>
-            <option value="recruiter">Recruiter</option>
-            <option value="admin">HR Admin</option>
-          </select>
-          <label htmlFor="n">Full name</label><input id="n" required value={f.name} onChange={set('name')} />
-          <label htmlFor="e">Work email</label><input id="e" type="email" required value={f.email} onChange={set('email')} />
+          <span className="field-label">Sign up as</span>
+          <div className="auth-role-picker" role="group" aria-label="Sign up as">
+            {ROLES.map((item) => (
+              <button key={item.value} type="button" aria-pressed={role === item.value} className={'auth-role-option' + (role === item.value ? ' selected' : '')} onClick={() => { setRole(item.value); setErr(''); }}>
+                <span aria-hidden="true">{item.icon}</span>{item.label}
+              </button>
+            ))}
+          </div>
+          <p className="auth-role-hint" aria-live="polite">{ROLES.find((item) => item.value === role).signupHint}</p>
+          <label htmlFor="n">Full name</label><input id="n" autoComplete="name" required value={f.name} onChange={set('name')} />
+          <label htmlFor="e">Work email</label><input id="e" type="email" autoComplete="email" placeholder="name@company.com" required value={f.email} onChange={set('email')} />
           {role === 'employee' && <>
             <label htmlFor="i">Employee ID</label><input id="i" required placeholder="e.g. E003" value={f.employeeId} onChange={set('employeeId')} />
           </>}
-          <label htmlFor="p">Password (8+ characters, one number)</label><input id="p" type="password" required value={f.password} onChange={set('password')} />
-          <label htmlFor="c">Confirm password</label><input id="c" type="password" required value={f.confirm} onChange={set('confirm')} />
-          <div className="err">{err}</div>
-          <button className="btn">Submit signup request</button>
+          <label htmlFor="p">Password</label><input id="p" type={showPassword ? 'text' : 'password'} autoComplete="new-password" required value={f.password} onChange={set('password')} />
+          <div className="password-feedback" aria-live="polite">
+            <span className={passwordLongEnough ? 'met' : ''}>✓ At least 8 characters</span>
+            <span className={passwordHasNumber ? 'met' : ''}>✓ Includes a number</span>
+          </div>
+          <label htmlFor="c">Confirm password</label><input id="c" type={showPassword ? 'text' : 'password'} autoComplete="new-password" required aria-invalid={f.confirm.length > 0 && !passwordsMatch} value={f.confirm} onChange={set('confirm')} />
+          {f.confirm && <p className={'password-match' + (passwordsMatch ? ' met' : '')} aria-live="polite">{passwordsMatch ? 'Passwords match.' : 'Passwords do not match yet.'}</p>}
+          <label className="show-password"><input type="checkbox" checked={showPassword} onChange={() => setShowPassword(!showPassword)} /> Show passwords</label>
+          <div className="err" role="alert">{err}</div>
+          <button className="btn" disabled={submitting}>{submitting ? 'Sending request…' : 'Submit signup request'}</button>
         </form>
       )}
-      <p>Already registered? <Link to="/login">Log in</Link></p>
+      <p className="auth-switch">Already registered? <Link className="auth-action" to="/login">Log in <span aria-hidden="true">→</span></Link></p>
     </Shell>
   );
 }
