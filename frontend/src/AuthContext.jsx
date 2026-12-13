@@ -15,7 +15,14 @@ export function AuthProvider({ children }) {
   }, []);
 
   const enter = (d) => { localStorage.setItem('pp_token', d.token); setUser(d.user); return d.user; };
-  const login = async (email, password) => enter(await api('/auth/login', { method: 'POST', body: { email, password } }));
+  const login = async (email, password, expectedRole) => {
+    const data = await api('/auth/login', { method: 'POST', body: { email, password } });
+    if (data.user.role !== expectedRole) {
+      const roleName = { admin: 'HR Admin', recruiter: 'Recruiter', employee: 'Employee' }[data.user.role];
+      throw new Error(`This account is registered as ${roleName}. Choose that role and try again.`);
+    }
+    return enter(data);
+  };
   const signup = async (body) => enter(await api('/auth/signup', { method: 'POST', body }));
   const logout = () => { localStorage.removeItem('pp_token'); setUser(null); };
 

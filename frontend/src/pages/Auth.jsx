@@ -17,20 +17,30 @@ export function Login() {
   const { say } = useUI();
   const nav = useNavigate();
   const [f, setF] = useState({ email: '', password: '' });
+  const [role, setRole] = useState('employee');
   const [err, setErr] = useState('');
   const [show, setShow] = useState(false);
   if (user) return <Navigate to="/app" replace />;
 
   const submit = async (e) => {
     e.preventDefault(); setErr('');
-    try { const u = await login(f.email, f.password); say('Welcome back, ' + u.name.split(' ')[0]); nav('/app'); }
+    try { const u = await login(f.email, f.password, role); say('Welcome back, ' + u.name.split(' ')[0]); nav('/app'); }
     catch (x) { setErr(x.message); }
   };
-  const demo = (email, password) => setF({ email, password });
+  const demo = (accountRole, email, password) => {
+    setRole(accountRole);
+    setF({ email, password });
+  };
 
   return (
     <Shell title="Log in" hero="PeoplePulse">
       <form onSubmit={submit}>
+        <label htmlFor="role">Log in as</label>
+        <select id="role" value={role} onChange={(e) => setRole(e.target.value)}>
+          <option value="employee">Employee</option>
+          <option value="recruiter">Recruiter</option>
+          <option value="admin">HR Admin</option>
+        </select>
         <label htmlFor="e">Work email</label>
         <input id="e" type="email" required value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
         <label htmlFor="p">Password</label>
@@ -42,9 +52,9 @@ export function Login() {
       <p>No account? <Link to="/signup">Create one</Link></p>
       <small><b>Demo accounts:</b></small>
       <div className="demo">
-        <button className="btn g s" onClick={() => demo('admin@peoplepulse.demo', 'admin123')}>HR Admin</button>
-        <button className="btn g s" onClick={() => demo('hr@peoplepulse.demo', 'hr12345')}>Recruiter</button>
-        <button className="btn g s" onClick={() => demo('anita@peoplepulse.demo', 'emp12345')}>Employee</button>
+        <button type="button" className="btn g s" onClick={() => demo('admin', 'admin@peoplepulse.demo', 'admin123')}>HR Admin</button>
+        <button type="button" className="btn g s" onClick={() => demo('recruiter', 'hr@peoplepulse.demo', 'hr12345')}>Recruiter</button>
+        <button type="button" className="btn g s" onClick={() => demo('employee', 'anita@peoplepulse.demo', 'emp12345')}>Employee</button>
       </div>
     </Shell>
   );
