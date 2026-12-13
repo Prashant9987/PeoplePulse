@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../AuthContext.jsx';
 import { useUI } from '../ui.jsx';
+import { roleHome } from '../roleHome.js';
 
 function Shell({ title, hero, children }) {
   return (
@@ -20,11 +21,11 @@ export function Login() {
   const [role, setRole] = useState('employee');
   const [err, setErr] = useState('');
   const [show, setShow] = useState(false);
-  if (user) return <Navigate to="/app" replace />;
+  if (user) return <Navigate to={roleHome[user.role]} replace />;
 
   const submit = async (e) => {
     e.preventDefault(); setErr('');
-    try { const u = await login(f.email, f.password, role); say('Welcome back, ' + u.name.split(' ')[0]); nav('/app'); }
+    try { const u = await login(f.email, f.password, role); say('Welcome back, ' + u.name.split(' ')[0]); nav(roleHome[u.role]); }
     catch (x) { setErr(x.message); }
   };
   const demo = (accountRole, email, password) => {
@@ -73,7 +74,7 @@ export function Signup() {
     e.preventDefault(); setErr('');
     if (role !== 'employee') return setErr('Admin and recruiter accounts must be created by an HR administrator.');
     if (f.password !== f.confirm) return setErr('Passwords do not match.');
-    try { await signup({ name: f.name, email: f.email, employeeId: f.employeeId, password: f.password }); say('Account created'); nav('/app'); }
+    try { const user = await signup({ name: f.name, email: f.email, employeeId: f.employeeId, password: f.password }); say('Account created'); nav(roleHome[user.role]); }
     catch (x) { setErr(x.message); }
   };
 

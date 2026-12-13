@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from './AuthContext.jsx';
+import { roleHome } from './roleHome.js';
 import Layout from './Layout.jsx';
 import Home from './pages/Home.jsx';
 import { Login, Signup } from './pages/Auth.jsx';
@@ -15,7 +16,7 @@ function Guard({ roles, children }) {
   const { user, ready } = useAuth();
   if (!ready) return <p style={{ padding: 24 }}>Loading...</p>;
   if (!user) return <Navigate to="/login" replace />;
-  if (roles && !roles.includes(user.role)) return <Navigate to="/app" replace />;
+  if (roles && !roles.includes(user.role)) return <Navigate to={roleHome[user.role]} replace />;
   return children;
 }
 
