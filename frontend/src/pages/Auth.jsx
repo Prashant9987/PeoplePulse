@@ -1,0 +1,83 @@
+import { useState } from 'react';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { useAuth } from '../AuthContext.jsx';
+import { useUI } from '../ui.jsx';
+
+function Shell({ title, hero, children }) {
+  return (
+    <div className="auth">
+      <div className="hero"><h1>{hero}</h1><p>Smarter HR. Happier People. Better Workplaces.</p></div>
+      <div className="box"><Link to="/">← Back to home</Link><h2>{title}</h2>{children}</div>
+    </div>
+  );
+}
+
+export function Login() {
+  const { user, login } = useAuth();
+  const { say } = useUI();
+  const nav = useNavigate();
+  const [f, setF] = useState({ email: '', password: '' });
+  const [err, setErr] = useState('');
+  const [show, setShow] = useState(false);
+  if (user) return <Navigate to="/app" replace />;
+
+  const submit = async (e) => {
+    e.preventDefault(); setErr('');
+    try { const u = await login(f.email, f.password); say('Welcome back, ' + u.name.split(' ')[0]); nav('/app'); }
+    catch (x) { setErr(x.message); }
+  };
+  const demo = (email, password) => setF({ email, password });
+
+  return (
+    <Shell title="Log in" hero="PeoplePulse">
+      <form onSubmit={submit}>
+        <label htmlFor="e">Work email</label>
+        <input id="e" type="email" required value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
+        <label htmlFor="p">Password</label>
+        <input id="p" type={show ? 'text' : 'password'} required value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
+        <label style={{ fontWeight: 400 }}><input type="checkbox" style={{ width: 'auto' }} checked={show} onChange={() => setShow(!show)} /> Show password</label>
+        <div className="err">{err}</div>
+        <button className="btn">Log in</button>
+      </form>
+      <p>No account? <Link to="/signup">Create one</Link></p>
+      <small>Demo accounts (after running the seed script):</small>
+      <div className="demo">
+        <button className="btn g s" onClick={() => demo('admin@peoplepulse.demo', 'admin123')}>HR Admin</button>
+        <button className="btn g s" onClick={() => demo('hr@peoplepulse.demo', 'hr12345')}>Recruiter</button>
+        <button className="btn g s" onClick={() => demo('anita@peoplepulse.demo', 'emp12345')}>Employee</button>
+      </div>
+    </Shell>
+  );
+}
+
+export function Signup() {
+  const { signup } = useAuth();
+  const { say } = useUI();
+  const nav = useNavigate();
+  const [f, setF] = useState({ name: '', email: '', employeeId: '', password: '', confirm: '' });
+  const [err, setErr] = useState('');
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+
+  const submit = async (e) => {
+    e.preventDefault(); setErr('');
+    if (f.password !== f.confirm) return setErr('Passwords do not match.');
+    try { await signup({ name: f.name, email: f.email, employeeId: f.employeeId, password: f.password }); say('Account created'); nav('/app'); }
+    catch (x) { setErr(x.message); }
+  };
+
+  return (
+    <Shell title="Create account" hero="Join your team on PeoplePulse">
+      <small>Admin and recruiter accounts are created by an HR administrator.</small>
+      <form onSubmit={submit}>
+        <label htmlFor="n">Full name</label><input id="n" required value={f.name} onChange={set('name')} />
+        <label htmlFor="e">Work email</label><input id="e" type="email" required value={f.email} onChange={set('email')} />
+        <label htmlFor="i">Employee ID</label><input id="i" required placeholder="e.g. E003" value={f.employeeId} onChange={set('employeeId')} />
+        <label htmlFor="p">Password (8+ characters, one number)</label><input id="p" type="password" required value={f.password} onChange={set('password')} />
+        <label htmlFor="c">Confirm password</label><input id="c" type="password" required value={f.confirm} onChange={set('confirm')} />
+        <div className="err">{err}</div>
+        <button className="btn">Create account</button>
+      </form>
+      <p>Already registered? <Link to="/login">Log in</Link></p>
+    </Shell>
+  );
+}
