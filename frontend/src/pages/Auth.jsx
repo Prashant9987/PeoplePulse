@@ -40,7 +40,7 @@ export function Login() {
         <button className="btn">Log in</button>
       </form>
       <p>No account? <Link to="/signup">Create one</Link></p>
-      <small>Demo accounts (after running the seed script):</small>
+      <small><b>Demo accounts:</b></small>
       <div className="demo">
         <button className="btn g s" onClick={() => demo('admin@peoplepulse.demo', 'admin123')}>HR Admin</button>
         <button className="btn g s" onClick={() => demo('hr@peoplepulse.demo', 'hr12345')}>Recruiter</button>
