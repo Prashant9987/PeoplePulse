@@ -8,6 +8,17 @@ An HR management app with separate backend and frontend.
 ## What you need
 Node.js 18 or newer, and MongoDB running locally (or a free MongoDB Atlas connection string).
 
+### Start MongoDB on Windows
+The default `MONGO_URI` in `backend/.env.example` points to `127.0.0.1:27017`. If `npm run seed` reports `ECONNREFUSED`, MongoDB is not running at that address.
+
+If MongoDB Community Server is installed as a Windows service, open PowerShell (as Administrator) and run:
+```powershell
+Start-Service MongoDB
+Get-Service MongoDB
+Test-NetConnection 127.0.0.1 -Port 27017
+```
+The connection test should show `TcpTestSucceeded: True`. If the `MongoDB` service is not found, install MongoDB Community Server and configure it to run as a service, or use MongoDB Atlas: put your Atlas connection string in `backend/.env` as `MONGO_URI=...`. Then rerun `npm run seed` from `backend`.
+
 ## Run it
 **1. Backend**
 ```bash
