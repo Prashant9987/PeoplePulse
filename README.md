@@ -44,6 +44,9 @@ In development Vite forwards `/api` to port 5000, so no extra setup is needed.
 | Recruiter | hr@peoplepulse.demo | hr12345 |
 | Employee | anita@peoplepulse.demo | emp12345 |
 
+## Signup approval workflow
+Signup submissions are saved as pending accounts and cannot log in until approved. Employee requests can be approved by an HR Admin or Recruiter; Recruiter and HR Admin requests are reviewed by an existing HR Admin. Use the **Signup approvals** section in the app. Recruiters can review employee requests, while HR Admins can review requests for every role. Approval is handled in the app; email notifications are not configured.
+
 ## API overview
 All routes except signup, login and health need `Authorization: Bearer <token>`.
 

@@ -23,7 +23,7 @@ export function AuthProvider({ children }) {
     }
     return enter(data);
   };
-  const signup = async (body) => enter(await api('/auth/signup', { method: 'POST', body }));
+  const signup = async (body) => api('/auth/signup', { method: 'POST', body });
   const logout = () => { localStorage.removeItem('pp_token'); setUser(null); };
 
   return <Ctx.Provider value={{ user, ready, login, signup, logout }}>{children}</Ctx.Provider>;

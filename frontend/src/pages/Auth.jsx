@@ -64,38 +64,56 @@ export function Login() {
 export function Signup() {
   const { signup } = useAuth();
   const { say } = useUI();
-  const nav = useNavigate();
   const [f, setF] = useState({ name: '', email: '', employeeId: '', password: '', confirm: '' });
   const [role, setRole] = useState('employee');
   const [err, setErr] = useState('');
+  const [submitted, setSubmitted] = useState(false);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
   const submit = async (e) => {
     e.preventDefault(); setErr('');
-    if (role !== 'employee') return setErr('Admin and recruiter accounts must be created by an HR administrator.');
     if (f.password !== f.confirm) return setErr('Passwords do not match.');
-    try { const user = await signup({ name: f.name, email: f.email, employeeId: f.employeeId, password: f.password }); say('Account created'); nav(roleHome[user.role]); }
+    try {
+      const result = await signup({
+        name: f.name,
+        email: f.email,
+        employeeId: role === 'employee' ? f.employeeId : undefined,
+        password: f.password,
+        role,
+      });
+      setSubmitted(true);
+      say(result.message);
+    }
     catch (x) { setErr(x.message); }
   };
 
   return (
     <Shell title="Create account" hero="Join your team on PeoplePulse">
-      <small>Choose the account type you need. Admin and recruiter accounts must be created by an HR administrator.</small>
-      <form onSubmit={submit}>
-        <label htmlFor="signup-role">Sign up as</label>
-        <select id="signup-role" value={role} onChange={(e) => { setRole(e.target.value); setErr(''); }}>
-          <option value="employee">Employee</option>
-          <option value="recruiter">Recruiter</option>
-          <option value="admin">HR Admin</option>
-        </select>
-        <label htmlFor="n">Full name</label><input id="n" required value={f.name} onChange={set('name')} />
-        <label htmlFor="e">Work email</label><input id="e" type="email" required value={f.email} onChange={set('email')} />
-        <label htmlFor="i">Employee ID</label><input id="i" required placeholder="e.g. E003" value={f.employeeId} onChange={set('employeeId')} />
-        <label htmlFor="p">Password (8+ characters, one number)</label><input id="p" type="password" required value={f.password} onChange={set('password')} />
-        <label htmlFor="c">Confirm password</label><input id="c" type="password" required value={f.confirm} onChange={set('confirm')} />
-        <div className="err">{err}</div>
-        <button className="btn">Create account</button>
-      </form>
+      <small>Employee requests go to HR Admins or Recruiters. Recruiter and HR Admin requests go to an HR Admin.</small>
+      {submitted ? (
+        <div className="cd" role="status">
+          <p>Your signup request is pending approval. You can log in after it has been approved.</p>
+          <Link to="/login">Go to log in</Link>
+        </div>
+      ) : (
+        <form onSubmit={submit}>
+          <label htmlFor="signup-role">Sign up as</label>
+          <select id="signup-role" value={role} onChange={(e) => { setRole(e.target.value); setErr(''); }}>
+            <option value="employee">Employee</option>
+            <option value="recruiter">Recruiter</option>
+            <option value="admin">HR Admin</option>
+          </select>
+          <label htmlFor="n">Full name</label><input id="n" required value={f.name} onChange={set('name')} />
+          <label htmlFor="e">Work email</label><input id="e" type="email" required value={f.email} onChange={set('email')} />
+          {role === 'employee' && <>
+            <label htmlFor="i">Employee ID</label><input id="i" required placeholder="e.g. E003" value={f.employeeId} onChange={set('employeeId')} />
+          </>}
+          <label htmlFor="p">Password (8+ characters, one number)</label><input id="p" type="password" required value={f.password} onChange={set('password')} />
+          <label htmlFor="c">Confirm password</label><input id="c" type="password" required value={f.confirm} onChange={set('confirm')} />
+          <div className="err">{err}</div>
+          <button className="btn">Submit signup request</button>
+        </form>
+      )}
       <p>Already registered? <Link to="/login">Log in</Link></p>
     </Shell>
   );
