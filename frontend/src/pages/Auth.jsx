@@ -65,11 +65,13 @@ export function Signup() {
   const { say } = useUI();
   const nav = useNavigate();
   const [f, setF] = useState({ name: '', email: '', employeeId: '', password: '', confirm: '' });
+  const [role, setRole] = useState('employee');
   const [err, setErr] = useState('');
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
   const submit = async (e) => {
     e.preventDefault(); setErr('');
+    if (role !== 'employee') return setErr('Admin and recruiter accounts must be created by an HR administrator.');
     if (f.password !== f.confirm) return setErr('Passwords do not match.');
     try { await signup({ name: f.name, email: f.email, employeeId: f.employeeId, password: f.password }); say('Account created'); nav('/app'); }
     catch (x) { setErr(x.message); }
@@ -77,8 +79,14 @@ export function Signup() {
 
   return (
     <Shell title="Create account" hero="Join your team on PeoplePulse">
-      <small>Admin and recruiter accounts are created by an HR administrator.</small>
+      <small>Choose the account type you need. Admin and recruiter accounts must be created by an HR administrator.</small>
       <form onSubmit={submit}>
+        <label htmlFor="signup-role">Sign up as</label>
+        <select id="signup-role" value={role} onChange={(e) => { setRole(e.target.value); setErr(''); }}>
+          <option value="employee">Employee</option>
+          <option value="recruiter">Recruiter</option>
+          <option value="admin">HR Admin</option>
+        </select>
         <label htmlFor="n">Full name</label><input id="n" required value={f.name} onChange={set('name')} />
         <label htmlFor="e">Work email</label><input id="e" type="email" required value={f.email} onChange={set('email')} />
         <label htmlFor="i">Employee ID</label><input id="i" required placeholder="e.g. E003" value={f.employeeId} onChange={set('employeeId')} />
