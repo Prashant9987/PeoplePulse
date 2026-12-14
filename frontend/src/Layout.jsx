@@ -5,9 +5,9 @@ import { useUI } from './ui.jsx';
 import { api } from './api.js';
 
 const NAV = {
-  admin: [['/app', 'Dashboard', '▦'], ['/app/employees', 'Employees', '☺'], ['/app/signup-requests', 'Signup approvals', '✓'], ['/app/recruitment', 'Recruitment', '⚑'], ['/app/attendance', 'Attendance', '◷'], ['/app/leave', 'Leave', '✈'], ['/app/payroll', 'Payroll', '₹']],
-  recruiter: [['/app', 'Dashboard', '▦'], ['/app/signup-requests', 'Signup approvals', '✓'], ['/app/recruitment', 'Recruitment', '⚑']],
-  employee: [['/app', 'My Dashboard', '▦'], ['/app/attendance', 'My Attendance', '◷'], ['/app/leave', 'Apply for Leave', '✈'], ['/app/payroll', 'My Payslips', '₹']],
+  admin: [['/app', 'Dashboard', '▦'], ['/app/employees', 'Employees', '☺'], ['/app/signup-requests', 'Signup approvals', '✓'], ['/app/recruitment', 'Recruitment', '⚑'], ['/app/attendance', 'Attendance', '◷'], ['/app/leave', 'Leave', '✈'], ['/app/payroll', 'Payroll', '₹'], ['/app/resources', 'Resources', '▤'], ['/app/progress', 'Progress', '↗']],
+  recruiter: [['/app', 'Dashboard', '▦'], ['/app/signup-requests', 'Signup approvals', '✓'], ['/app/recruitment', 'Recruitment', '⚑'], ['/app/resources', 'Resources', '▤'], ['/app/progress', 'Progress', '↗']],
+  employee: [['/app', 'My Dashboard', '▦'], ['/app/attendance', 'My Attendance', '◷'], ['/app/leave', 'Apply for Leave', '✈'], ['/app/payroll', 'My Payslips', '₹'], ['/app/resources', 'Resources', '▤'], ['/app/progress', 'Progress', '↗']],
 };
 
 export default function Layout() {

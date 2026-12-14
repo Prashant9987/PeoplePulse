@@ -11,6 +11,8 @@ import Attendance from './pages/Attendance.jsx';
 import Leave from './pages/Leave.jsx';
 import Payroll from './pages/Payroll.jsx';
 import SignupRequests from './pages/SignupRequests.jsx';
+import Resources from './pages/Resources.jsx';
+import Progress from './pages/Progress.jsx';
 
 // Redirects to /login when signed out, and to the dashboard when the role is not allowed.
 function Guard({ roles, children }) {
@@ -29,6 +31,8 @@ export default function App() {
       <Route path="/signup" element={<Signup />} />
       <Route path="/app" element={<Guard><Layout /></Guard>}>
         <Route index element={<Dashboard />} />
+        <Route path="resources" element={<Resources />} />
+        <Route path="progress" element={<Progress />} />
         <Route path="employees" element={<Guard roles={['admin']}><Employees /></Guard>} />
         <Route path="signup-requests" element={<Guard roles={['admin', 'recruiter']}><SignupRequests /></Guard>} />
         <Route path="recruitment" element={<Guard roles={['admin', 'recruiter']}><Recruitment /></Guard>} />
