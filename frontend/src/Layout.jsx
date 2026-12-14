@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthContext.jsx';
 import { useUI } from './ui.jsx';
 import { api } from './api.js';
@@ -15,12 +15,16 @@ export default function Layout() {
   const { open, close, say } = useUI();
   const nav = useNavigate();
   const [collapsed, setCollapsed] = useState(window.innerWidth < 721);
+  const [darkMode, setDarkMode] = useState(() => {
+    const theme = document.documentElement.dataset.theme;
+    return theme ? theme === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+  });
   const mobile = () => window.innerWidth < 721;
 
   const toggleTheme = () => {
-    const r = document.documentElement;
-    const dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-    r.dataset.theme = dark ? 'light' : 'dark';
+    const nextDarkMode = !darkMode;
+    document.documentElement.dataset.theme = nextDarkMode ? 'dark' : 'light';
+    setDarkMode(nextDarkMode);
   };
 
   const confirmLogout = () => open(
@@ -44,20 +48,22 @@ export default function Layout() {
   return (
     <div className="app">
       <nav className={'side' + (collapsed ? ' c' : '')}>
-        <b>◉ <span>PeoplePulse</span></b>
+        <Link className="side-brand" to="/" title={collapsed ? 'PeoplePulse home' : undefined} aria-label="PeoplePulse home">◉ <span>PeoplePulse</span></Link>
         {NAV[user.role].map(([to, label, icon]) => (
           <NavLink key={to} to={to} title={collapsed ? label : undefined} aria-label={label} end={to === '/app'} className={({ isActive }) => (isActive ? 'on' : '')} onClick={() => mobile() && setCollapsed(true)}>
-            {icon} <span>{label}</span>
+            <span className="nav-icon" aria-hidden="true">{icon}</span><span>{label}</span>
           </NavLink>
         ))}
-        <button style={{ marginTop: 'auto' }} onClick={confirmLogout}>⏻ <span>Log out</span></button>
+        <button style={{ marginTop: 'auto' }} onClick={confirmLogout}><span className="nav-icon" aria-hidden="true">⏻</span><span>Log out</span></button>
       </nav>
       <div className="main">
         <div className="top">
           <button className="btn g s" aria-label="Toggle menu" onClick={() => setCollapsed(!collapsed)}>☰</button>
           <div className="sp" />
           <button className="btn g s" aria-label="Notifications" onClick={bell}>🔔</button>
-          <button className="btn g s" onClick={toggleTheme}>Light/Dark</button>
+          <button className="btn g s theme-toggle" type="button" onClick={toggleTheme} title={`Switch to ${darkMode ? 'light' : 'dark'} mode`} aria-label={`Switch to ${darkMode ? 'light' : 'dark'} mode`}>
+            <span aria-hidden="true">{darkMode ? '☀' : '☾'}</span>
+          </button>
           <span><b>{user.name}</b> <span className="tag">{user.role}</span></span>
         </div>
         <div className="pg"><Outlet /></div>

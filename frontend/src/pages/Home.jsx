@@ -78,7 +78,7 @@ export default function Home() {
       <header className={'hn' + (menu ? ' open' : '')}>
         <div className="lg">People<span className="gt">Pulse</span></div>
         <nav className="lk">
-          {[['top', 'Home'], ['about', 'About'], ['features', 'Features'], ['contact', 'Contact']].map(([id, t]) => <a key={id} onClick={() => go(id)}>{t}</a>)}
+          {[['top', 'Home'], ['about', 'About'], ['features', 'Features'], ['contact', 'Contact']].map(([id, t]) => <button key={id} type="button" className="nav-tab" onClick={() => go(id)}>{t}</button>)}
         </nav>
         <div className="hr">
           <Link className="btn hb" to="/login">Login</Link>
