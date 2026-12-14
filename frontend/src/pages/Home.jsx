@@ -122,7 +122,12 @@ export default function Home() {
         <Reveal><h2>Everything HR needs</h2></Reveal>
         <Reveal className="fg">
           {FEATURES.map((f) => (
-            <div className="fc" key={f[1]} tabIndex={0} onClick={() => feature(f)} onKeyDown={(e) => e.key === 'Enter' && feature(f)}>
+            <div className="fc" key={f[1]} role="button" tabIndex={0} onClick={() => feature(f)} onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                feature(f);
+              }
+            }}>
               <span>{f[0]}</span><h3>{f[1]}</h3><p>{f[2]}</p>
             </div>
           ))}
