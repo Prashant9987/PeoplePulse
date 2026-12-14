@@ -22,6 +22,75 @@ function Bar({ label, value, total, detail }) {
   );
 }
 
+function DepartmentChart({ rows }) {
+  if (!rows.length) return <p className="progress-empty">Department data is not available yet.</p>;
+
+  const width = 620, baseline = 188, plotHeight = 142, plotLeft = 44, plotWidth = 558;
+  const maxValue = Math.max(1, ...rows.map((row) => row.count));
+  const axisMax = Math.max(4, Math.ceil(maxValue / 4) * 4);
+  const step = plotWidth / rows.length;
+  const barWidth = Math.min(42, step * 0.58);
+
+  return (
+    <figure className="department-chart">
+      <figcaption>Employees by department</figcaption>
+      <svg viewBox={`0 0 ${width} 238`} role="img" aria-label={`Employees by department: ${rows.map((row) => `${row._id}, ${row.count}`).join('; ')}`}>
+        <defs>
+          <linearGradient id="department-bar" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" stopColor="var(--pur)" />
+            <stop offset="100%" stopColor="#22d3ee" />
+          </linearGradient>
+        </defs>
+        {[0, axisMax / 2, axisMax].map((tick) => {
+          const y = baseline - (tick / axisMax) * plotHeight;
+          return (
+            <g key={tick}>
+              <line x1={plotLeft} x2={plotLeft + plotWidth} y1={y} y2={y} className="chart-gridline" />
+              <text x={plotLeft - 9} y={y + 4} textAnchor="end" className="chart-axis-label">{tick}</text>
+            </g>
+          );
+        })}
+        {rows.map((row, index) => {
+          const height = (row.count / axisMax) * plotHeight;
+          const x = plotLeft + (index * step) + ((step - barWidth) / 2);
+          const label = row._id.length > 10 ? `${row._id.slice(0, 9)}…` : row._id;
+          return (
+            <g key={row._id} className="department-bar">
+              <rect x={x} y={baseline - height} width={barWidth} height={height} rx="6" fill="url(#department-bar)">
+                <title>{`${row._id}: ${row.count} ${row.count === 1 ? 'employee' : 'employees'}`}</title>
+              </rect>
+              <text x={x + barWidth / 2} y={baseline - height - 8} textAnchor="middle" className="chart-value">{row.count}</text>
+              <text x={x + barWidth / 2} y={baseline + 22} textAnchor="middle" className="chart-axis-label">{label}</text>
+            </g>
+          );
+        })}
+      </svg>
+    </figure>
+  );
+}
+
+function WorkforceChart({ active, total }) {
+  const circumference = 2 * Math.PI * 45;
+  const activePercent = total ? Math.round((active / total) * 100) : 0;
+  const inactive = Math.max(0, total - active);
+  return (
+    <div className="workforce-chart">
+      <p className="chart-caption">Workforce status</p>
+      <div className="workforce-donut">
+        <svg viewBox="0 0 120 120" role="img" aria-label={`${active} active and ${inactive} inactive employees`}>
+          <circle className="donut-track" cx="60" cy="60" r="45" />
+          <circle className="donut-value" cx="60" cy="60" r="45" style={{ strokeDasharray: `${circumference} ${circumference}`, strokeDashoffset: circumference * (1 - activePercent / 100) }} />
+        </svg>
+        <div className="donut-center"><strong>{activePercent}%</strong><span>active</span></div>
+      </div>
+      <div className="chart-legend">
+        <span><i className="legend-active" />Active <b>{active}</b></span>
+        <span><i className="legend-inactive" />Inactive <b>{inactive}</b></span>
+      </div>
+    </div>
+  );
+}
+
 function Panel({ eyebrow, title, children, action }) {
   return <section className="cd dashboard-panel"><div className="section-heading"><div><p className="eyebrow">{eyebrow}</p><h3>{title}</h3></div>{action}</div>{children}</section>;
 }
@@ -115,9 +184,10 @@ export default function Dashboard() {
       </div>
       <div className="two dashboard-lower">
         <Panel eyebrow="WORKFORCE" title="Team overview" action={<Link className="text-link" to="/app/progress">Full report <span aria-hidden="true">→</span></Link>}>
-          <Bar label="Active employees" value={data.active} total={data.employees} />
-          <Bar label="Employees on leave" value={data.onLeave} total={data.employees} />
-          {data.byDept.map((item) => <Bar key={item._id} label={item._id} value={item.count} total={data.employees} />)}
+          <div className="team-charts">
+            <DepartmentChart rows={data.byDept} />
+            <WorkforceChart active={data.active} total={data.employees} />
+          </div>
         </Panel>
         <Panel eyebrow="SHORTCUTS" title="Quick access">
           <div className="dashboard-shortcuts">
